@@ -1,0 +1,22 @@
+{
+  "modelo": "claude/claude-sonnet-4-6",
+  "total_tickets": 20,
+  "procesados": 20,
+  "fallos_tecnicos": 0,
+  "success_rate_pct": 100.0,
+  "category_accuracy_pct": 95.0,
+  "urgency_accuracy_pct": 100.0,
+  "action_accuracy_pct": 100.0,
+  "exact_match_pct": 95.0,
+  "high_urgency_recall_pct": 100.0,
+  "escalation_recall_pct": 100.0,
+  "citation_precision_pct": 85.71,
+  "citation_recall_pct": 94.74,
+  "latencia_media_segundos": 5.99,
+  "tokens_entrada_media": 8786.4,
+  "tokens_salida_media": 220.35,
+  "tokens_por_ticket_media": 9006.75,
+  "tickets_con_metricas_tokens": 20,
+  "tokens_consumidos_registrados": 180135,
+  "tiempo_total_segundos": 120.08
+}

@@ -1,0 +1,11 @@
+{
+  "modelo": "claude/claude-sonnet-4-6",
+  "total_tickets": 40,
+  "predicciones_generadas": 40,
+  "latencia_media_segundos": 8.073,
+  "tokens_total_registrados": 366821,
+  "tokens_por_ticket_media": 9170.52,
+  "tickets_con_metricas_tokens": 40,
+  "reutilizados_ultima_ejecucion": 3,
+  "duracion_ultima_ejecucion_segundos": 286.1
+}

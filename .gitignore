@@ -1,0 +1,39 @@
+# Credenciales
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Entorno virtual
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Editores
+.vscode/
+.idea/
+
+# Archivos temporales
+*.tmp
+*.log
+
+# Herramientas de diagnostico
+debug_ticket.py
+test_api.py
+
+# Checkpoints y errores de procesamiento
+predicciones_progreso.jsonl
+predicciones_errores.jsonl
+
+# Resultados detallados de evaluacion
+evaluacion_detalle.jsonl
+evaluacion_v*_detalle.jsonl
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
