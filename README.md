@@ -4,23 +4,46 @@ Aplicación web de asistencia a agentes de soporte. Clasifica tickets en españo
 
 ## Instalación y ejecución
 
-Requisitos: Python y una clave válida de Omnirouter.
+Entorno validado: Python 3.15.2 en Windows 11 (64 bits).
+Se requiere una clave válida de Omnirouter.
+
+Crear el entorno virtual:
 
 ```bash
 python -m venv .venv
 ```
 
-Activar el entorno virtual e instalar las dependencias:
+Activar el entorno virtual en Windows (PowerShell):
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
+.\.venv\Scripts\Activate.ps1
+```
+
+En Linux o macOS:
 
 ```bash
-pip install -r requirements.txt
+source .venv/bin/activate
+```
+
+Instalar y verificar las dependencias:
+
+```bash
+python -m pip install -r requirements.txt
+python -m pip check
 ```
 
 Copiar `.env.example` como `.env` y configurar la clave de API.
 
+Iniciar la aplicación:
+
 ```bash
 python -m streamlit run app.py
 ```
+
+Abrir http://localhost:8501 en el navegador.
+
+Se verificó la instalación desde un clon limpio del repositorio en Windows, con las 27 pruebas automatizadas aprobadas y las 40 predicciones validadas.
 
 ## Predicciones y evaluación
 
