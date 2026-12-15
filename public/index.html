@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Cronela | Soporte IA</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <!-- LOGIN GATE -->
+    <main id="auth-screen" class="auth-screen hidden" aria-live="polite">
+      <div class="auth-card">
+        <div class="auth-top-row">
+          <div class="brand-badge">🎧 Cronela</div>
+          <div class="lang-switch" role="group" aria-label="Idioma">
+            <button type="button" class="lang-btn active" data-lang="es">ES</button>
+            <button type="button" class="lang-btn" data-lang="pt">PT</button>
+          </div>
+        </div>
+
+        <h1 data-i18n="authTitle">Acceso restringido</h1>
+        <p class="auth-subtitle" data-i18n="authSubtitle">
+          Ingresá la clave de acceso para consultar la bandeja de soporte y la base de conocimiento interna.
+        </p>
+
+        <div id="auth-config-warning" class="alert alert-warning hidden"></div>
+
+        <form id="login-form" class="login-form" autocomplete="off">
+          <label for="access-key-input" data-i18n="accessKeyLabel">Clave de acceso</label>
+          <input
+            id="access-key-input"
+            name="accessKey"
+            type="password"
+            required
+            autocomplete="current-password"
+            placeholder="••••••••••••"
+          />
+          <div id="login-error" class="alert alert-error hidden"></div>
+          <button id="login-submit" type="submit" class="btn btn-primary btn-full" data-i18n="loginButton">
+            Ingresar
+          </button>
+        </form>
+
+        <p class="auth-footnote" data-i18n="authFootnote">
+          La IA sugiere. El agente decide. No se envían respuestas automáticamente.
+        </p>
+      </div>
+    </main>
+
+    <!-- MAIN APPLICATION SHELL (Streamlit-equivalent layout) -->
+    <div id="app-shell" class="app-shell hidden">
+      <!-- SIDEBAR -->
+      <aside class="sidebar" aria-label="Bandeja de soporte">
+        <div class="sidebar-inner">
+          <nav class="sidebar-nav" aria-label="Páginas">
+            <a href="/" class="nav-link active" aria-current="page" data-i18n="navInbox">
+              🎧 Bandeja de soporte
+            </a>
+            <a href="/chat" class="nav-link" data-i18n="navChat">
+              💬 Chat de prueba
+            </a>
+          </nav>
+
+          <div class="sidebar-header">
+            <h2 data-i18n="sidebarTitle">Bandeja de soporte</h2>
+          </div>
+
+          <div class="form-group">
+            <label for="ticket-search" data-i18n="searchLabel">Buscar ticket</label>
+            <input
+              id="ticket-search"
+              type="search"
+              placeholder="ID, asunto o mensaje"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="ticket-select" data-i18n="selectLabel">Seleccionar ticket</label>
+            <select id="ticket-select"></select>
+          </div>
+
+          <div id="sidebar-empty-warning" class="alert alert-warning hidden" data-i18n="noTicketsFound">
+            No se encontraron tickets.
+          </div>
+
+          <div class="sidebar-stats">
+            <div class="sidebar-stat-line">
+              <span data-i18n="showingLabel">Mostrando</span>
+              <strong id="sidebar-match-count">0</strong>
+            </div>
+          </div>
+
+          <div class="sidebar-footer">
+            <div class="lang-switch" role="group" aria-label="Idioma">
+              <button type="button" class="lang-btn active" data-lang="es">Español</button>
+              <button type="button" class="lang-btn" data-lang="pt">Português</button>
+            </div>
+            <button id="logout-btn" type="button" class="btn btn-secondary btn-full" data-i18n="logoutButton">
+              Cerrar sesión
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN WORKSPACE -->
+      <main class="main-content">
+        <header class="page-header">
+          <div>
+            <h1 data-i18n="appTitle">🎧 Cronela | Soporte Inteligente</h1>
+            <p class="caption" data-i18n="appCaption">
+              Asistente de atención al cliente con inteligencia artificial
+            </p>
+          </div>
+        </header>
+
+        <div id="ai-config-banner" class="alert alert-warning hidden"></div>
+
+        <hr class="divider" />
+
+        <!-- TOP METRICS (4 columns) -->
+        <section class="metrics-grid metrics-4" aria-label="Indicadores">
+          <div class="metric-card">
+            <div class="metric-label" data-i18n="metricTotal">Tickets totales</div>
+            <div id="metric-total" class="metric-value">0</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label" data-i18n="metricAnalyzed">Analizados</div>
+            <div id="metric-analyzed" class="metric-value">0</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label" data-i18n="metricPending">Pendientes</div>
+            <div id="metric-pending" class="metric-value">0</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label" data-i18n="metricDocs">Documentos internos</div>
+            <div id="metric-docs" class="metric-value">0</div>
+          </div>
+        </section>
+
+        <hr class="divider" />
+
+        <!-- EMPTY SEARCH STATE -->
+        <section id="no-ticket-main" class="alert alert-warning hidden" data-i18n="noTicketsFound">
+          No se encontraron tickets.
+        </section>
+
+        <!-- TICKET WORKSPACE -->
+        <div id="ticket-workspace">
+          <!-- TICKET INFO -->
+          <section class="ticket-section">
+            <h2 id="ticket-subject" class="section-title"></h2>
+
+            <div class="ticket-meta-grid">
+              <div class="meta-item">
+                <strong data-i18n="metaTicket">Ticket:</strong>
+                <span id="meta-id"></span>
+              </div>
+              <div class="meta-item">
+                <strong data-i18n="metaCountry">País:</strong>
+                <span id="meta-pais"></span>
+              </div>
+              <div class="meta-item">
+                <strong data-i18n="metaChannel">Canal:</strong>
+                <span id="meta-canal"></span>
+              </div>
+              <div class="meta-item">
+                <strong data-i18n="metaPlan">Plan:</strong>
+                <span id="meta-plan"></span>
+              </div>
+            </div>
+
+            <h3 class="subsection-title" data-i18n="customerMessageTitle">Mensaje del cliente</h3>
+            <div id="ticket-message" class="alert alert-info message-box"></div>
+          </section>
+
+          <hr class="divider" />
+
+          <!-- AI ANALYSIS -->
+          <section class="analysis-section">
+            <h2 class="section-title" data-i18n="analysisTitle">Análisis de inteligencia artificial</h2>
+
+            <div class="analysis-actions">
+              <button id="analyze-btn" type="button" class="btn btn-primary" data-i18n="analyzeButton">
+                Analizar ticket
+              </button>
+              <div id="analyze-spinner" class="spinner-row hidden" role="status" aria-live="polite">
+                <span class="spinner" aria-hidden="true"></span>
+                <span data-i18n="analyzingSpinner">
+                  Analizando ticket y consultando la documentación interna...
+                </span>
+              </div>
+            </div>
+
+            <div id="analyze-error-box" class="hidden">
+              <div id="analyze-error-msg" class="alert alert-error"></div>
+              <p id="analyze-error-tech" class="caption"></p>
+            </div>
+
+            <!-- INITIAL PROMPT BEFORE ANALYSIS -->
+            <div id="analysis-placeholder" class="alert alert-info" data-i18n="analysisPlaceholder">
+              Seleccioná un ticket y presioná 'Analizar ticket' para comenzar.
+            </div>
+
+            <!-- ANALYSIS RESULT -->
+            <div id="analysis-result" class="hidden">
+              <div class="metrics-grid metrics-3">
+                <div class="metric-card">
+                  <div class="metric-label" data-i18n="resultCategory">Categoría</div>
+                  <div id="res-categoria" class="metric-value metric-value-sm"></div>
+                </div>
+                <div class="metric-card">
+                  <div class="metric-label" data-i18n="resultUrgency">Urgencia</div>
+                  <div id="res-urgencia" class="metric-value metric-value-sm"></div>
+                </div>
+                <div class="metric-card">
+                  <div class="metric-label" data-i18n="resultAction">Acción</div>
+                  <div id="res-accion" class="metric-value metric-value-sm"></div>
+                </div>
+              </div>
+
+              <div id="urgency-banner" class="alert"></div>
+
+              <hr class="divider" />
+
+              <!-- RESPONDER BLOCK -->
+              <div id="action-responder-block" class="hidden">
+                <div class="alert alert-success" data-i18n="recommendReply">
+                  La IA recomienda responder al cliente.
+                </div>
+
+                <div class="response-header">
+                  <label for="suggested-response" class="subsection-label" data-i18n="suggestedResponseLabel">
+                    Respuesta sugerida — editable
+                  </label>
+                  <button id="copy-response-btn" type="button" class="btn btn-secondary btn-sm" data-i18n="copyButton">
+                    Copiar respuesta
+                  </button>
+                </div>
+
+                <textarea id="suggested-response" class="response-textarea" rows="10"></textarea>
+
+                <p class="caption" data-i18n="reviewBeforeSending">
+                  Revisá la respuesta antes de enviarla.
+                </p>
+              </div>
+
+              <!-- ESCALAR BLOCK -->
+              <div id="action-escalar-block" class="hidden">
+                <div class="alert alert-warning" data-i18n="recommendEscalate">
+                  La IA recomienda escalar este ticket para revisión por otro equipo.
+                </div>
+              </div>
+
+              <!-- CITATIONS -->
+              <h3 class="subsection-title" data-i18n="sourcesTitle">Fuentes consultadas</h3>
+              <div id="citations-list" class="expander-list"></div>
+              <div id="citations-empty" class="alert alert-info hidden" data-i18n="noApplicableDocs">
+                No se identificaron documentos aplicables.
+              </div>
+
+              <!-- TECHNICAL METRICS -->
+              <details class="expander" id="metrics-expander">
+                <summary data-i18n="techMetricsTitle">Métricas del procesamiento</summary>
+                <div class="expander-body">
+                  <div class="metrics-grid metrics-3">
+                    <div class="metric-card">
+                      <div class="metric-label" data-i18n="metricLatency">Latencia</div>
+                      <div id="tech-latency" class="metric-value metric-value-sm">-</div>
+                    </div>
+                    <div class="metric-card">
+                      <div class="metric-label" data-i18n="metricInputTokens">Tokens de entrada</div>
+                      <div id="tech-input-tokens" class="metric-value metric-value-sm">-</div>
+                    </div>
+                    <div class="metric-card">
+                      <div class="metric-label" data-i18n="metricOutputTokens">Tokens de salida</div>
+                      <div id="tech-output-tokens" class="metric-value metric-value-sm">-</div>
+                    </div>
+                  </div>
+
+                  <p class="tech-meta">
+                    <strong data-i18n="modelLabel">Modelo:</strong>
+                    <span id="tech-model">-</span>
+                    <span id="tech-attempts-wrap" class="hidden">
+                      · <strong data-i18n="attemptsLabel">Intentos de validación:</strong>
+                      <span id="tech-attempts">1</span>
+                    </span>
+                  </p>
+
+                  <pre id="tech-json" class="json-viewer"></pre>
+                </div>
+              </details>
+
+              <div class="download-row">
+                <button id="download-json-btn" type="button" class="btn btn-secondary" data-i18n="downloadJson">
+                  Descargar predicción JSON
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- FULL KNOWLEDGE BASE -->
+        <hr class="divider" />
+
+        <details class="expander" id="full-kb-expander">
+          <summary data-i18n="fullKbTitle">Base de conocimiento completa</summary>
+          <div id="full-kb-body" class="expander-body"></div>
+        </details>
+
+        <!-- FOOTER -->
+        <footer class="app-footer">
+          <p class="caption" data-i18n="footerCaption">
+            Cronela — Prueba técnica | La IA sugiere. El agente decide. No se envían respuestas automáticamente.
+          </p>
+        </footer>
+      </main>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

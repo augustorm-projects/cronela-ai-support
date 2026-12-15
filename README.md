@@ -101,3 +101,20 @@ No se implementaron autenticación multiusuario, base de datos persistente para 
 La sanitización por expresiones regulares es parcial. La validación estructural no garantiza la exactitud semántica de las respuestas. Persiste una confusión entre acceso y uso en un ticket de verificación en dos pasos.
 
 Los 20 tickets etiquetados también orientaron las mejoras del prompt; por lo tanto, los resultados no constituyen una evaluación independiente. La exactitud de las 40 predicciones sin etiquetas permanece desconocida.
+
+## Despliegue en Cloudflare Workers (Plan Gratuito)
+
+En la rama `deploy/cloudflare-workers` se incorporó una adaptación para ejecución online 100% en el **plan gratuito de Cloudflare Workers**, preservando intactos los archivos Python originales, los 15 documentos de `kb/`, los 40 tickets de `data/tickets_sin_etiquetar.jsonl`, `SYSTEM_PROMPT`, `CHAT_SYSTEM_PROMPT`, la sanitización, la normalización ES/PT, las validaciones, el control humano y la página independiente **Chat de prueba** (`/chat`) desarrollada durante la demostración técnica.
+
+- **Arquitectura:** Worker en TypeScript (`src/`) + frontend estático en **Workers Static Assets** (`public/`, con `/` para la bandeja de soporte y `/chat` para el chat de prueba).
+- **Seguridad:** Acceso restringido (fail-closed) mediante el secret `APP_ACCESS_KEY` y cookies firmadas `HttpOnly; SameSite=Strict; Secure`. Las credenciales (`APP_ACCESS_KEY`, `OMNIROUTER_API_KEY`) permanecen exclusivamente como secrets en el backend de Cloudflare. El historial del chat se limpia automáticamente al cerrar sesión y `/api/chat` aplica límites de mensajes, longitud, tokens de salida y tasa por IP.
+- **Comandos principales (Windows PowerShell 5.1):**
+
+```powershell
+npm.cmd test
+npm.cmd run deploy:dry-run
+npm.cmd run dev
+npm.cmd run deploy
+```
+
+Consulte [DEPLOY_CLOUDFLARE.md](DEPLOY_CLOUDFLARE.md) para ver la arquitectura detallada, las limitaciones del plan gratuito, la creación de API Token con privilegio mínimo y las instrucciones completas de despliegue.

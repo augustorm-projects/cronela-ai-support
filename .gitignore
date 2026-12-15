@@ -37,3 +37,8 @@ evaluacion_v*_detalle.jsonl
 # Sistema operativo
 .DS_Store
 Thumbs.db
+# Cloudflare Workers
+node_modules/
+.wrangler/
+.dev.vars*
+!.dev.vars.example

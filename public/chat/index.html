@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Cronela | Chat de prueba</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <!-- LOGIN GATE (same protection as /) -->
+    <main id="auth-screen" class="auth-screen hidden" aria-live="polite">
+      <div class="auth-card">
+        <div class="auth-top-row">
+          <div class="brand-badge">🎧 Cronela</div>
+          <div class="lang-switch" role="group" aria-label="Idioma">
+            <button type="button" class="lang-btn active" data-lang="es">ES</button>
+            <button type="button" class="lang-btn" data-lang="pt">PT</button>
+          </div>
+        </div>
+
+        <h1 data-i18n="authTitle">Acceso restringido</h1>
+        <p class="auth-subtitle" data-i18n="authSubtitle">
+          Ingresá la clave de acceso para consultar el chat de prueba y la base de conocimiento interna.
+        </p>
+
+        <div id="auth-config-warning" class="alert alert-warning hidden"></div>
+
+        <form id="login-form" class="login-form" autocomplete="off">
+          <label for="access-key-input" data-i18n="accessKeyLabel">Clave de acceso</label>
+          <input
+            id="access-key-input"
+            name="accessKey"
+            type="password"
+            required
+            autocomplete="current-password"
+            placeholder="••••••••••••"
+          />
+          <div id="login-error" class="alert alert-error hidden"></div>
+          <button id="login-submit" type="submit" class="btn btn-primary btn-full" data-i18n="loginButton">
+            Ingresar
+          </button>
+        </form>
+
+        <p class="auth-footnote" data-i18n="authFootnote">
+          La IA sugiere. El agente decide. No se envían respuestas automáticamente.
+        </p>
+      </div>
+    </main>
+
+    <!-- CHAT APPLICATION SHELL (reproducing pages/chat.py) -->
+    <div id="app-shell" class="app-shell hidden">
+      <!-- SIDEBAR -->
+      <aside class="sidebar" aria-label="Contexto de prueba">
+        <div class="sidebar-inner">
+          <nav class="sidebar-nav" aria-label="Páginas">
+            <a href="/" class="nav-link" data-i18n="navInbox">
+              🎧 Bandeja de soporte
+            </a>
+            <a href="/chat" class="nav-link active" aria-current="page" data-i18n="navChat">
+              💬 Chat de prueba
+            </a>
+          </nav>
+
+          <div class="sidebar-header">
+            <h2 data-i18n="sidebarChatTitle">Contexto de prueba</h2>
+          </div>
+
+          <div class="form-group">
+            <label for="chat-ticket-select" data-i18n="referenceTicketLabel">Ticket de referencia</label>
+            <select id="chat-ticket-select"></select>
+          </div>
+
+          <button id="new-chat-btn" type="button" class="btn btn-secondary btn-full" data-i18n="newConversationBtn">
+            🗑️ Nueva conversación
+          </button>
+
+          <p id="chat-docs-caption" class="caption"></p>
+
+          <div id="ticket-context-card" class="ticket-context-card hidden">
+            <div id="context-ticket-id" class="ticket-context-id"></div>
+            <div id="context-ticket-subject" class="ticket-context-subject"></div>
+            <div id="context-ticket-message" class="ticket-context-message"></div>
+          </div>
+
+          <div class="sidebar-footer">
+            <div class="lang-switch" role="group" aria-label="Idioma">
+              <button type="button" class="lang-btn active" data-lang="es">Español</button>
+              <button type="button" class="lang-btn" data-lang="pt">Português</button>
+            </div>
+            <button id="logout-btn" type="button" class="btn btn-secondary btn-full" data-i18n="logoutButton">
+              Cerrar sesión
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN CHAT WORKSPACE -->
+      <main class="main-content chat-main">
+        <header class="page-header">
+          <div>
+            <h1 data-i18n="chatTitle">💬 Chat de prueba</h1>
+            <p class="caption" data-i18n="chatCaption">
+              Conversá con el agente usando la base de conocimiento interna. No se envían respuestas automáticamente.
+            </p>
+          </div>
+        </header>
+
+        <div id="ai-config-banner" class="alert alert-warning hidden"></div>
+
+        <hr class="divider" />
+
+        <!-- MESSAGE THREAD -->
+        <section id="chat-messages" class="chat-messages" aria-live="polite"></section>
+
+        <!-- QUICK SUGGESTIONS (shown on initial greeting, matching st.pills) -->
+        <section id="chat-suggestions" class="chat-suggestions hidden">
+          <div class="chat-suggestions-label" data-i18n="suggestionsLabel">Probá una consulta</div>
+          <div id="suggestions-pills" class="pills-group"></div>
+        </section>
+
+        <!-- CHAT LIMIT WARNING -->
+        <div id="chat-limit-banner" class="alert alert-warning hidden"></div>
+
+        <!-- COMPOSER -->
+        <div class="chat-composer-wrap">
+          <form id="chat-form" class="chat-composer" autocomplete="off">
+            <textarea
+              id="chat-input"
+              class="chat-input"
+              rows="1"
+              maxlength="2000"
+              placeholder="Escribí tu consulta sobre soporte"
+            ></textarea>
+            <button id="chat-send-btn" type="submit" class="btn btn-primary" data-i18n="sendButton">
+              Enviar
+            </button>
+          </form>
+          <div class="chat-composer-meta">
+            <span id="chat-turn-counter"></span>
+            <span id="chat-char-counter"></span>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script type="module" src="/chat.js"></script>
+  </body>
+</html>

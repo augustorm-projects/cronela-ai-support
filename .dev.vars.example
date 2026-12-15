@@ -1,0 +1,15 @@
+# Copie este arquivo para .dev.vars para desenvolvimento local com `npm run dev`.
+# NUNCA versione o arquivo .dev.vars (ja protegido no .gitignore).
+
+# Chave de acesso obrigatoria para liberar a interface web e os endpoints /api/*
+APP_ACCESS_KEY=troque-por-uma-senha-forte-local
+
+# Opcional: segredo dedicado para assinar cookies de sessao (se omitido, e derivado via HMAC de APP_ACCESS_KEY)
+# APP_SESSION_SECRET=troque-por-um-segredo-aleatorio-de-32-bytes
+
+# Credencial da API Omnirouter (sera fornecida pelo responsavel tecnico)
+OMNIROUTER_API_KEY=YOUR_API_KEY_HERE
+
+# Opcional: sobrescrever URL base ou modelo em desenvolvimento local
+# OMNIROUTER_BASE_URL=https://omni.mtgai01.montagne.com.ar/v1
+# OMNIROUTER_MODEL=claude/claude-sonnet-4-6
